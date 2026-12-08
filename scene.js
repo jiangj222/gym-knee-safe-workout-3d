@@ -59,7 +59,10 @@ window.WorkoutScene = (function () {
     bedFrame: [78, 66, 58],
     mattress: [86, 98, 110],
     sheetTop: [122, 138, 152],
-    pillow: [212, 206, 198]
+    pillow: [212, 206, 198],
+    homeMatTop: [96, 152, 138],
+    homeMatSide: [66, 110, 100],
+    homeMatStripe: [148, 206, 188]
   };
 
   var KEY_LIGHT = unit([0.55, 0.82, 0.48]);
@@ -340,6 +343,10 @@ window.WorkoutScene = (function () {
 
       if (props.bed) {
         drawBed(props.bed, pushBox);
+      }
+
+      if (props.homeMat) {
+        drawHomeMat(props.homeMat, pushBox);
       }
 
       if (props.cableTower) {
@@ -657,6 +664,18 @@ window.WorkoutScene = (function () {
     pushBox([0, 0.44, -0.86], axX, axY, axZ, 0.60, 0.34, 0.035, PAL.bedFrame, 0.22);
     // Low cream pillow (top surface y = 0.372)
     pushBox([0, 0.354, -0.60], axX, axY, axZ, 0.28, 0.018, 0.13, PAL.pillow, 0.16);
+  }
+
+  function drawHomeMat(mat, pushBox) {
+    var axX = [1, 0, 0];
+    var axY = [0, 1, 0];
+    var axZ = [0, 0, 1];
+    // Personal home sage-green yoga mat (top surface y = 0.024)
+    pushBox([0, 0.012, 0.04], axX, axY, axZ, 0.38, 0.012, 0.96, function (tag) {
+      return tag === "top" ? PAL.homeMatTop : PAL.homeMatSide;
+    }, 0.22);
+    pushBox([0, 0.025, -0.84], axX, axY, axZ, 0.34, 0.002, 0.018, PAL.homeMatStripe, 0.21);
+    pushBox([0, 0.025, 0.92], axX, axY, axZ, 0.34, 0.002, 0.018, PAL.homeMatStripe, 0.21);
   }
 
   function drawCableTower(tower, pushBox, pushCylinder) {

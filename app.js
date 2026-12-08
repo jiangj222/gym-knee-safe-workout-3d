@@ -13,6 +13,7 @@
     mode: "exercise", // "warmup" | "exercise" | "home"
     dayIdx: 0,
     warmupIdx: 0,
+    homeIdx: 0,
     exIdx: 0,
     variant: "left",
     fault: "standard",
@@ -41,7 +42,7 @@
     dayProgressText: document.getElementById("day-progress-text"),
     resetDayBtn: document.getElementById("reset-day-btn"),
     exerciseList: document.getElementById("exercise-list"),
-    homeRehabCard: document.getElementById("home-rehab-card"),
+    homeList: document.getElementById("home-list"),
     nutritionHomeRehabBtn: document.getElementById("nutrition-home-rehab-btn"),
 
     labEyebrow: document.getElementById("lab-eyebrow"),
@@ -131,8 +132,9 @@
   }
 
   function currentExercise() {
-    if (state.mode === "home" && DATA.homeRehab) {
-      return DATA.homeRehab;
+    if (state.mode === "home") {
+      var homeList = DATA.homeExercises || (DATA.homeRehab ? [DATA.homeRehab] : []);
+      return homeList[state.homeIdx] || homeList[0];
     }
     var d = currentDay();
     if (state.mode === "warmup" && d.warmups && d.warmups.length) {
@@ -172,6 +174,7 @@
         state.mode = "exercise";
         state.dayIdx = idx;
         state.warmupIdx = 0;
+        state.homeIdx = 0;
         state.exIdx = 0;
         onExerciseChanged();
       });
@@ -273,8 +276,39 @@
       els.exerciseList.appendChild(card);
     });
 
-    if (els.homeRehabCard) {
-      els.homeRehabCard.classList.toggle("is-active", state.mode === "home");
+    if (els.homeList) {
+      els.homeList.innerHTML = "";
+      var hList = DATA.homeExercises || (DATA.homeRehab ? [DATA.homeRehab] : []);
+      hList.forEach(function (hm, idx) {
+        var isActiveH = state.mode === "home" && idx === state.homeIdx;
+        var hCard = document.createElement("div");
+        hCard.className = "home-card" + (isActiveH ? " is-active" : "");
+        hCard.setAttribute("role", "listitem");
+        hCard.tabIndex = 0;
+        hCard.innerHTML =
+          '<div class="ex-card-head">' +
+            '<span class="home-num mono">' + hm.num + '</span>' +
+            '<span class="warmup-badge-3d">看 3D 示范 ▶</span>' +
+          '</div>' +
+          '<div class="ex-name">' + hm.name + '</div>' +
+          '<div class="ex-meta-row">' +
+            '<span class="mono">' + hm.setsReps + '</span>' +
+          '</div>';
+
+        function selectHome() {
+          state.mode = "home";
+          state.homeIdx = idx;
+          onExerciseChanged();
+        }
+        hCard.addEventListener("click", selectHome);
+        hCard.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectHome();
+          }
+        });
+        els.homeList.appendChild(hCard);
+      });
     }
   }
 
@@ -283,7 +317,7 @@
     var day = currentDay();
     if (els.labEyebrow) {
       if (state.mode === "home") {
-        els.labEyebrow.textContent = "🌙 居家睡前护膝康复 · BEDTIME 3D LAB";
+        els.labEyebrow.textContent = "🌙 居家护膝 + 马甲线 · HOME MAT 3D LAB";
       } else if (state.mode === "warmup") {
         els.labEyebrow.textContent = "① 训前热身 3D 拆解 · WARM-UP LAB";
       } else {
@@ -292,7 +326,7 @@
     }
     els.labName.textContent = ex.name;
     if (state.mode === "home") {
-      els.labSetsBadge.textContent = "睡前居家 · " + ex.setsReps + " · 休" + ex.restSec + "s";
+      els.labSetsBadge.textContent = "居家晚间 · " + ex.setsReps + " · 休" + ex.restSec + "s";
     } else if (state.mode === "warmup") {
       els.labSetsBadge.textContent = day.label + "热身 · " + ex.setsReps + " · 休" + ex.restSec + "s";
     } else {
@@ -569,23 +603,10 @@
   }
 
   function bindEvents() {
-    if (els.homeRehabCard) {
-      function selectHomeRehab() {
-        state.mode = "home";
-        onExerciseChanged();
-      }
-      els.homeRehabCard.addEventListener("click", selectHomeRehab);
-      els.homeRehabCard.addEventListener("keydown", function (e) {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          selectHomeRehab();
-        }
-      });
-    }
-
     if (els.nutritionHomeRehabBtn) {
       els.nutritionHomeRehabBtn.addEventListener("click", function () {
         state.mode = "home";
+        state.homeIdx = 0;
         onExerciseChanged();
         var labSec = document.getElementById("lab");
         if (labSec && labSec.scrollIntoView) {
@@ -728,7 +749,7 @@
 
   function init() {
     loadStorage();
-    els.totalCount.textContent = DATA.totalCount + " 项力量 · " + (DATA.warmupCount || 0) + " 项热身 · 1 项睡前护膝";
+    els.totalCount.textContent = DATA.totalCount + " 项力量 · " + (DATA.warmupCount || 0) + " 项热身 · " + (DATA.homeCount || 4) + " 项居家马甲线/护膝";
     scene = SCENE_MOD.create(els.canvas);
     bindEvents();
     onExerciseChanged();

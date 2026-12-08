@@ -1565,6 +1565,189 @@ window.WORKOUT_POSES = (function () {
         faultJoints: kneeBend ? [sign > 0 ? "lKnee" : "rKnee"] : (liftHead ? ["head", "neck", "waist"] : []),
         cameraTarget: [0, 0.48, 0.06]
       };
+    },
+
+    // HOME-2. 仰卧死虫式 Dead Bug (自家瑜伽垫马甲线)
+    "home-dead-bug": function (t, variant, fault) {
+      var p = easeCycle(t);
+      var highLeg = variant === "high_leg";
+      var arch = fault === "arch_back";
+      var fastDrop = fault === "fast_drop";
+
+      var f = buildBodyFrame({
+        pelvis: [0, 0.12 + (arch ? 0.055 * p : 0), 0.10],
+        pitch: -Math.PI / 2,
+        spineFlex: arch ? (-0.22 * p) : 0.05,
+        headPitch: 0.10
+      });
+      var j = f.joints;
+      j.ponytail = add(j.head, [0, -0.012, -0.095]);
+
+      // Right arm holds straight up to ceiling; left arm reaches overhead in sync with right leg
+      var armReach = SEG.upperArm + SEG.forearm - 0.02;
+      var armAng = lerp(0.05, 1.32, p);
+      var lHand = [
+        j.lShoulder[0],
+        j.lShoulder[1] + armReach * Math.cos(armAng),
+        j.lShoulder[2] - armReach * Math.sin(armAng)
+      ];
+      var rHand = [j.rShoulder[0], j.rShoulder[1] + armReach, j.rShoulder[2] + 0.02];
+      applyArms(j, lHand, rHand, [0.15, -0.2, -0.8], [-0.15, -0.2, -0.8]);
+
+      // Left leg stays bent at 90 deg tabletop (drops carelessly if fast_drop fault)
+      var lAnkle = [0.11, fastDrop ? lerp(0.53, 0.30, p) : 0.53, 0.50];
+      var lIK = solveTwoBoneIK(j.lHip, lAnkle, SEG.thigh, SEG.shin, [0.04, 0.98, -0.20]);
+
+      // Right leg extends forward from tabletop
+      var rStart = [-0.11, 0.53, 0.50];
+      var rEnd = highLeg
+        ? [-0.11, j.rHip[1] + 0.54, j.rHip[2] + 0.56]
+        : [-0.11, arch ? 0.09 : 0.16, j.rHip[2] + 0.78];
+      var rAnkle = lerp3(rStart, rEnd, p);
+      var rIK = solveTwoBoneIK(j.rHip, rAnkle, SEG.thigh, SEG.shin, [-0.04, 0.98, -0.20]);
+
+      j.lKnee = lIK.mid; j.lAnkle = lIK.end;
+      j.rKnee = rIK.mid; j.rAnkle = rIK.end;
+      j.lToe = add(j.lAnkle, [0, 0.145, 0.03]);
+      j.rToe = add(j.rAnkle, [0, 0.145, lerp(0.03, -0.02, p)]);
+      j.lFoot = lerp3(j.lAnkle, j.lToe, 0.55);
+      j.rFoot = lerp3(j.rAnkle, j.rToe, 0.55);
+
+      return {
+        joints: j,
+        props: {
+          homeMat: true
+        },
+        cables: [],
+        faultJoints: arch ? ["waist", "pelvis"] : (fastDrop ? ["lKnee", "rKnee"] : []),
+        cameraTarget: [0, 0.28, 0.06]
+      };
+    },
+
+    // HOME-3. 直腿肘撑平板支撑 Plank (自家瑜伽垫 · 严禁跪膝)
+    "home-plank": function (t, variant, fault) {
+      var isHigh = variant === "high";
+      var sag = fault === "sag_hips";
+      var pike = fault === "pike_hips";
+      var b = Math.sin(t * Math.PI * 2) * 0.008;
+
+      var pelvisY = isHigh ? 0.42 : 0.265;
+      var pelvisZ = -0.04;
+      var pitch = isHigh ? 1.32 : 1.42;
+      var spineFlex = 0;
+
+      if (sag) {
+        pelvisY = 0.145 + b;
+        pitch = 1.18;
+        spineFlex = -0.28;
+      } else if (pike) {
+        pelvisY = 0.47 + b;
+        pelvisZ = -0.08;
+        pitch = 1.82;
+      } else {
+        pelvisY += b;
+      }
+
+      var f = buildBodyFrame({
+        pelvis: [0, pelvisY, pelvisZ],
+        pitch: pitch,
+        spineFlex: spineFlex,
+        headPitch: -0.22
+      });
+      var j = f.joints;
+      j.ponytail = add(j.head, add(mul(f.headB.fwd, -0.095), mul(f.headB.up, -0.02)));
+
+      if (isHigh) {
+        applyArms(
+          j,
+          [0.165, 0.055, j.lShoulder[2] + 0.02],
+          [-0.165, 0.055, j.rShoulder[2] + 0.02],
+          [0.2, 0.1, -0.9],
+          [-0.2, 0.1, -0.9]
+        );
+      } else {
+        var lElbTarget = [0.16, 0.06, j.lShoulder[2] + 0.02];
+        var rElbTarget = [-0.16, 0.06, j.rShoulder[2] + 0.02];
+        j.lElbow = add(j.lShoulder, mul(unit(sub(lElbTarget, j.lShoulder)), SEG.upperArm));
+        j.rElbow = add(j.rShoulder, mul(unit(sub(rElbTarget, j.rShoulder)), SEG.upperArm));
+        if (j.lElbow[1] < 0.058) j.lElbow[1] = 0.058;
+        if (j.rElbow[1] < 0.058) j.rElbow[1] = 0.058;
+        j.lHand = add(j.lElbow, [-0.02, 0, SEG.forearm]);
+        j.rHand = add(j.rElbow, [0.02, 0, SEG.forearm]);
+      }
+
+      var lAnkleTarget = pike
+        ? [0.11, 0.13, -0.80]
+        : (isHigh ? [0.11, 0.14, -0.79] : [0.11, 0.115, -0.825]);
+      var rAnkleTarget = [-lAnkleTarget[0], lAnkleTarget[1], lAnkleTarget[2]];
+      var lIK = solveTwoBoneIK(j.lHip, lAnkleTarget, SEG.thigh, SEG.shin, [0.03, 1, 0]);
+      var rIK = solveTwoBoneIK(j.rHip, rAnkleTarget, SEG.thigh, SEG.shin, [-0.03, 1, 0]);
+
+      j.lKnee = lIK.mid; j.lAnkle = lIK.end;
+      j.rKnee = rIK.mid; j.rAnkle = rIK.end;
+      j.lToe = [j.lAnkle[0], 0.042, j.lAnkle[2] + 0.06];
+      j.rToe = [j.rAnkle[0], 0.042, j.rAnkle[2] + 0.06];
+      j.lFoot = lerp3(j.lAnkle, j.lToe, 0.55);
+      j.rFoot = lerp3(j.rAnkle, j.rToe, 0.55);
+
+      return {
+        joints: j,
+        props: {
+          homeMat: true
+        },
+        cables: [],
+        faultJoints: (sag || pike) ? ["pelvis", "waist"] : [],
+        cameraTarget: [0, 0.28, -0.08]
+      };
+    },
+
+    // HOME-4. 半程仰卧卷腹 (自家瑜伽垫上腹马甲线)
+    "home-half-crunch": function (t, variant, fault) {
+      var p = easeCycle(t);
+      var neckPull = fault === "neck_pull";
+      var fullSitup = fault === "full_situp";
+
+      var f = buildBodyFrame({
+        pelvis: [0, 0.12, 0.08],
+        pitch: -Math.PI / 2 + (fullSitup ? lerp(0.02, 1.08, p) : 0.02),
+        spineFlex: fullSitup ? lerp(0.05, 0.42, p) : (neckPull ? lerp(0.05, 0.18, p) : lerp(0.05, 0.58, p)),
+        headPitch: neckPull ? lerp(0.10, 0.80, p) : lerp(0.10, 0.24, p)
+      });
+      var j = f.joints;
+      j.ponytail = add(j.head, add(mul(f.headB.fwd, -0.095), mul(f.headB.up, -0.015)));
+
+      var lAnkle = [0.13, 0.084, 0.56];
+      var rAnkle = [-0.13, 0.084, 0.56];
+      var lIK = solveTwoBoneIK(j.lHip, lAnkle, SEG.thigh, SEG.shin, [0.05, 1, 0.15]);
+      var rIK = solveTwoBoneIK(j.rHip, rAnkle, SEG.thigh, SEG.shin, [-0.05, 1, 0.15]);
+      j.lKnee = lIK.mid; j.lAnkle = lIK.end;
+      j.rKnee = rIK.mid; j.rAnkle = rIK.end;
+      j.lToe = [lAnkle[0], 0.048, lAnkle[2] + SEG.footLen];
+      j.rToe = [rAnkle[0], 0.048, rAnkle[2] + SEG.footLen];
+      j.lFoot = lerp3(j.lAnkle, j.lToe, 0.55);
+      j.rFoot = lerp3(j.rAnkle, j.rToe, 0.55);
+
+      if (neckPull) {
+        var lEar = add(j.head, [0.095, -0.01, -0.05]);
+        var rEar = add(j.head, [-0.095, -0.01, -0.05]);
+        applyArms(j, lEar, rEar, [0.7, 0.5, 0.2], [-0.7, 0.5, 0.2]);
+      } else {
+        var lStart = add(j.lHip, [0.06, 0.14, 0.14]);
+        var rStart = add(j.rHip, [-0.06, 0.14, 0.14]);
+        var lEnd = add(j.lKnee, [0.04, 0.03, fullSitup ? 0.06 : -0.03]);
+        var rEnd = add(j.rKnee, [-0.04, 0.03, fullSitup ? 0.06 : -0.03]);
+        applyArms(j, lerp3(lStart, lEnd, p), lerp3(rStart, rEnd, p), [0.35, -0.25, -0.6], [-0.35, -0.25, -0.6]);
+      }
+
+      return {
+        joints: j,
+        props: {
+          homeMat: true
+        },
+        cables: [],
+        faultJoints: neckPull ? ["head", "neck"] : (fullSitup ? ["waist", "pelvis"] : []),
+        cameraTarget: [0, 0.26, 0.10]
+      };
     }
   };
 
