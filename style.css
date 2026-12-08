@@ -1118,6 +1118,7 @@ button, input, select { font-family: inherit; color: inherit; }
   .milestone-item { grid-template-columns: auto 1fr; }
   .milestone-item small { grid-column: 1 / -1; text-align: left; }
   .day-tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .day-info-cues .cue-chip { flex-direction: column; align-items: flex-start; gap: 6px; }
   .warmup-grid { grid-template-columns: 1fr; }
   .home-rehab-cta { width: 100%; text-align: center; }
   .viewport-wrap { aspect-ratio: 4 / 3; min-height: 0; width: 100%; }

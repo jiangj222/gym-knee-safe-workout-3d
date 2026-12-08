@@ -648,15 +648,15 @@ window.WorkoutScene = (function () {
     var axY = [0, 1, 0];
     var axZ = [0, 0, 1];
     // Bed base frame
-    pushBox([0, 0.10, 0.06], axX, axY, axZ, 0.58, 0.10, 0.92, PAL.bedFrame, 0.05);
+    pushBox([0, 0.10, 0.06], axX, axY, axZ, 0.58, 0.10, 0.92, PAL.bedFrame, 0.24);
     // Mattress with lighter sheet top surface at y = 0.34
     pushBox([0, 0.27, 0.06], axX, axY, axZ, 0.55, 0.07, 0.90, function (tag) {
       return tag === "top" ? PAL.sheetTop : PAL.mattress;
-    }, 0.04);
+    }, 0.20);
     // Warm wood headboard
-    pushBox([0, 0.44, -0.86], axX, axY, axZ, 0.60, 0.34, 0.035, PAL.bedFrame, 0.05);
-    // Low cream pillow (top surface y = 0.380)
-    pushBox([0, 0.358, -0.59], axX, axY, axZ, 0.28, 0.022, 0.13, PAL.pillow, 0.03);
+    pushBox([0, 0.44, -0.86], axX, axY, axZ, 0.60, 0.34, 0.035, PAL.bedFrame, 0.22);
+    // Low cream pillow (top surface y = 0.372)
+    pushBox([0, 0.354, -0.60], axX, axY, axZ, 0.28, 0.018, 0.13, PAL.pillow, 0.16);
   }
 
   function drawCableTower(tower, pushBox, pushCylinder) {

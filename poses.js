@@ -1512,21 +1512,21 @@ window.WORKOUT_POSES = (function () {
       var liftHead = fault === "lift_head";
 
       var f = buildBodyFrame({
-        pelvis: [0, 0.435, 0.06],
+        pelvis: [0, 0.455, 0.06],
         pitch: -Math.PI / 2,
-        spineFlex: liftHead ? lerp(0.06, 0.28, p) : 0.06,
-        headPitch: liftHead ? lerp(0.12, 0.52, p) : 0.12
+        spineFlex: liftHead ? lerp(0.08, 0.28, p) : 0.08,
+        headPitch: liftHead ? lerp(0.14, 0.54, p) : 0.14
       });
       var j = f.joints;
-      j.ponytail = add(j.head, [0, -0.015, -0.095]);
+      j.ponytail = add(j.head, [0, -0.012, -0.095]);
 
-      applyArms(j, [0.27, 0.37, 0.08], [-0.27, 0.37, 0.08], [0.55, 0.35, -0.25], [-0.55, 0.35, -0.25]);
+      applyArms(j, [0.27, 0.385, 0.08], [-0.27, 0.385, 0.08], [0.55, 0.35, -0.25], [-0.55, 0.35, -0.25]);
 
       var restHip = sign > 0 ? j.rHip : j.lHip;
       var liftHip = sign > 0 ? j.lHip : j.rHip;
 
       // Non-working leg bent with foot flat on mattress to protect lower back
-      var restAnkle = [-0.13 * sign, 0.395, 0.56];
+      var restAnkle = [-0.13 * sign, 0.405, 0.56];
       var restIK = solveTwoBoneIK(restHip, restAnkle, SEG.thigh, SEG.shin, [-0.05 * sign, 1, 0.15]);
 
       // Working leg locked straight, lifting smoothly to ~40 deg (level with bent knee)
@@ -1544,7 +1544,7 @@ window.WORKOUT_POSES = (function () {
       var legDir = unit(sub(liftIK.end, liftHip));
       var legUp = unit([0, legDir[2], -legDir[1]]);
       var liftToe = add(liftIK.end, add(mul(legUp, 0.14), mul(legDir, -0.02)));
-      var restToe = [restAnkle[0], 0.362, restAnkle[2] + SEG.footLen];
+      var restToe = [restAnkle[0], 0.372, restAnkle[2] + SEG.footLen];
 
       if (sign > 0) {
         j.lKnee = liftIK.mid; j.lAnkle = liftIK.end; j.lToe = liftToe;
