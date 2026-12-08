@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#0e1215">
   <title>KNEE-SAFE · 五日护膝减脂 · 零瑜伽垫 3D 动作实验室</title>
-  <link rel="stylesheet" href="style.css?v=20261208">
+  <link rel="stylesheet" href="style.css?v=20261208b">
 </head>
 <body>
   <header class="topbar">
@@ -42,7 +42,7 @@
         <div class="hero-badge" aria-label="五日护膝计划概览">
           <div class="hero-num mono">05</div>
           <div class="hero-meta mono">护膝 · 零垫版</div>
-          <div class="hero-sub">21 项安全动作</div>
+          <div class="hero-sub">21 力量 · 10 热身 · 睡前护膝</div>
         </div>
       </div>
 
@@ -124,7 +124,7 @@
         <div class="day-info-bar" id="day-info-bar">
           <div class="day-info-cues">
             <div class="cue-chip">
-              <span class="cue-label">① 训前热身</span>
+              <span class="cue-label">① 训前热身（可点击下方卡片看 3D）</span>
               <span id="day-warmup">--</span>
             </div>
           </div>
@@ -133,6 +133,8 @@
             <button type="button" class="btn-ghost btn-sm" id="reset-day-btn">重置今日打卡</button>
           </div>
         </div>
+
+        <div class="warmup-grid" id="warmup-list" role="list" aria-label="当日训前热身 3D 动作"></div>
 
         <div class="plan-step-head">
           <span class="cue-label">② 正式力量训练</span>
@@ -148,6 +150,17 @@
           </div>
           <span class="cardio-order-note">练完上方全部力量动作后再进行 · 严禁爬楼机与高坡爬坡</span>
         </div>
+
+        <div class="home-rehab-bar" id="home-rehab-card" role="button" tabindex="0" aria-label="点击查看睡前床上仰卧直腿抬高 3D 动作拆解">
+          <div class="home-rehab-main">
+            <div class="cue-chip">
+              <span class="cue-label rehab">🌙 回家睡前加练（不用躺健身房垫子）</span>
+              <strong>睡前床上仰卧直腿抬高 · 3 分钟护膝康复</strong>
+            </div>
+            <p class="home-rehab-sub">晚上洗漱完回自己床上仰卧练 2–3 × 15/侧，曲一膝护腰、伸直工作腿慢抬稳住髌骨，0 关节压力</p>
+          </div>
+          <span class="home-rehab-cta">查看 3D 床上示范 ▶</span>
+        </div>
       </div>
     </section>
 
@@ -156,7 +169,7 @@
       <div class="panel lab-panel">
         <div class="lab-head">
           <div class="lab-title-group">
-            <span class="eyebrow-inline mono">3D 动作拆解 · FORM LAB</span>
+            <span class="eyebrow-inline mono" id="lab-eyebrow">3D 动作拆解 · FORM LAB</span>
             <div class="lab-title-row">
               <h2 id="lab-exercise-name">--</h2>
               <span class="badge-pill mono" id="lab-sets-badge">--</span>
@@ -333,7 +346,9 @@
               <li><strong>全程 0 痛感底线：</strong>任何动作只要右膝正前方凸起处有刺痛、顶痛感（哪怕轻微），立刻停止并跳过该动作。</li>
               <li><strong>松解只滚肌肉不滚骨头：</strong>训前用泡沫轴轻滚<strong>大腿前侧与外侧肌肉</strong> 2–3 分钟，切忌直接压着膝盖骨滚动；训后微胀可隔毛巾冰敷 10–15 分钟。</li>
               <li><strong>何时切回标准版爬坡/深蹲：</strong>须等连续 <strong>2 周</strong>日常上下楼梯和平地快走都完全 0 痛感后，再从 2–3% 坡度慢慢恢复，并改用全脚掌踩实发力。</li>
+              <li><strong>居家睡前 3 分钟护膝：</strong>不想躺健身房垫子，晚上可在自己床上做「仰卧直腿抬高（2–3 × 15/侧）」稳固髌骨。</li>
             </ul>
+            <button type="button" class="inline-demo-btn" id="nutrition-home-rehab-btn">🌙 查看「睡前床上直腿抬高」3D 动作示范 ▶</button>
           </div>
           <div class="knee-col alert">
             <div class="tip-box-head"><span class="pill-tag warn">🚨 出现以下情况建议先就医</span></div>
@@ -439,9 +454,9 @@
     </div>
   </footer>
 
-  <script src="data.js?v=20261208" defer></script>
-  <script src="poses.js?v=20261208" defer></script>
-  <script src="scene.js?v=20261208" defer></script>
-  <script src="app.js?v=20261208" defer></script>
+  <script src="data.js?v=20261208b" defer></script>
+  <script src="poses.js?v=20261208b" defer></script>
+  <script src="scene.js?v=20261208b" defer></script>
+  <script src="app.js?v=20261208b" defer></script>
 </body>
 </html>

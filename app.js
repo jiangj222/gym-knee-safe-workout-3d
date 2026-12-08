@@ -10,7 +10,9 @@
   var PHASE_STOPS = [0, 0.29, 0.53, 0.77];
 
   var state = {
+    mode: "exercise", // "warmup" | "exercise" | "home"
     dayIdx: 0,
+    warmupIdx: 0,
     exIdx: 0,
     variant: "left",
     fault: "standard",
@@ -34,11 +36,15 @@
     totalCount: document.getElementById("total-count"),
     dayTabs: document.getElementById("day-tabs"),
     dayWarmup: document.getElementById("day-warmup"),
+    warmupList: document.getElementById("warmup-list"),
     dayCardio: document.getElementById("day-cardio"),
     dayProgressText: document.getElementById("day-progress-text"),
     resetDayBtn: document.getElementById("reset-day-btn"),
     exerciseList: document.getElementById("exercise-list"),
+    homeRehabCard: document.getElementById("home-rehab-card"),
+    nutritionHomeRehabBtn: document.getElementById("nutrition-home-rehab-btn"),
 
+    labEyebrow: document.getElementById("lab-eyebrow"),
     labName: document.getElementById("lab-exercise-name"),
     labSetsBadge: document.getElementById("lab-sets-badge"),
     labWeightBadge: document.getElementById("lab-weight-badge"),
@@ -125,7 +131,13 @@
   }
 
   function currentExercise() {
+    if (state.mode === "home" && DATA.homeRehab) {
+      return DATA.homeRehab;
+    }
     var d = currentDay();
+    if (state.mode === "warmup" && d.warmups && d.warmups.length) {
+      return d.warmups[state.warmupIdx] || d.warmups[0];
+    }
     return d.exercises[state.exIdx] || d.exercises[0];
   }
 
@@ -156,8 +168,10 @@
         '</div>' +
         '<div class="day-tab-focus">' + day.shortFocus + '</div>';
       btn.addEventListener("click", function () {
-        if (state.dayIdx === idx) return;
+        if (state.dayIdx === idx && state.mode === "exercise") return;
+        state.mode = "exercise";
         state.dayIdx = idx;
+        state.warmupIdx = 0;
         state.exIdx = 0;
         onExerciseChanged();
       });
@@ -176,10 +190,45 @@
     });
     els.dayProgressText.textContent = "已完成 " + doneCount + " / " + day.exercises.length;
 
+    if (els.warmupList) {
+      els.warmupList.innerHTML = "";
+      (day.warmups || []).forEach(function (w, idx) {
+        var isActiveW = state.mode === "warmup" && idx === state.warmupIdx;
+        var wCard = document.createElement("div");
+        wCard.className = "warmup-card" + (isActiveW ? " is-active" : "");
+        wCard.setAttribute("role", "listitem");
+        wCard.tabIndex = 0;
+        wCard.innerHTML =
+          '<div class="ex-card-head">' +
+            '<span class="warmup-num mono">' + w.num + '</span>' +
+            '<span class="warmup-badge-3d">看 3D 示范 ▶</span>' +
+          '</div>' +
+          '<div class="ex-name">' + w.name + '</div>' +
+          '<div class="ex-meta-row">' +
+            '<span class="mono">' + w.setsReps + '</span>' +
+            '<span>' + w.weight + '</span>' +
+          '</div>';
+
+        function selectWarmup() {
+          state.mode = "warmup";
+          state.warmupIdx = idx;
+          onExerciseChanged();
+        }
+        wCard.addEventListener("click", selectWarmup);
+        wCard.addEventListener("keydown", function (e) {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            selectWarmup();
+          }
+        });
+        els.warmupList.appendChild(wCard);
+      });
+    }
+
     els.exerciseList.innerHTML = "";
     day.exercises.forEach(function (ex, idx) {
       var isDone = !!state.completed[ex.id];
-      var isActive = idx === state.exIdx;
+      var isActive = state.mode === "exercise" && idx === state.exIdx;
 
       var card = document.createElement("div");
       card.className = "ex-card" + (isActive ? " is-active" : "") + (isDone ? " is-done" : "");
@@ -207,6 +256,7 @@
       });
 
       card.addEventListener("click", function () {
+        state.mode = "exercise";
         state.exIdx = idx;
         onExerciseChanged();
       });
@@ -214,6 +264,7 @@
       card.addEventListener("keydown", function (e) {
         if (e.key === "Enter" || e.key === " ") {
           e.preventDefault();
+          state.mode = "exercise";
           state.exIdx = idx;
           onExerciseChanged();
         }
@@ -221,13 +272,32 @@
 
       els.exerciseList.appendChild(card);
     });
+
+    if (els.homeRehabCard) {
+      els.homeRehabCard.classList.toggle("is-active", state.mode === "home");
+    }
   }
 
   function renderLabHeader() {
     var ex = currentExercise();
     var day = currentDay();
+    if (els.labEyebrow) {
+      if (state.mode === "home") {
+        els.labEyebrow.textContent = "🌙 居家睡前护膝康复 · BEDTIME 3D LAB";
+      } else if (state.mode === "warmup") {
+        els.labEyebrow.textContent = "① 训前热身 3D 拆解 · WARM-UP LAB";
+      } else {
+        els.labEyebrow.textContent = "3D 动作拆解 · FORM LAB";
+      }
+    }
     els.labName.textContent = ex.name;
-    els.labSetsBadge.textContent = day.label + " · " + ex.setsReps + " · 休" + ex.restSec + "s";
+    if (state.mode === "home") {
+      els.labSetsBadge.textContent = "睡前居家 · " + ex.setsReps + " · 休" + ex.restSec + "s";
+    } else if (state.mode === "warmup") {
+      els.labSetsBadge.textContent = day.label + "热身 · " + ex.setsReps + " · 休" + ex.restSec + "s";
+    } else {
+      els.labSetsBadge.textContent = day.label + " · " + ex.setsReps + " · 休" + ex.restSec + "s";
+    }
     els.labWeightBadge.textContent = ex.weight;
     els.labMeta.textContent = ex.equipment;
 
@@ -389,6 +459,7 @@
     state.variant = ex.variants && ex.variants.length ? ex.variants[0].id : "left";
     state.fault = "standard";
     state.t = 0;
+    lastRenderedPhase = -1;
 
     setRestDuration(ex.restSec || 45, false);
 
@@ -498,6 +569,31 @@
   }
 
   function bindEvents() {
+    if (els.homeRehabCard) {
+      function selectHomeRehab() {
+        state.mode = "home";
+        onExerciseChanged();
+      }
+      els.homeRehabCard.addEventListener("click", selectHomeRehab);
+      els.homeRehabCard.addEventListener("keydown", function (e) {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          selectHomeRehab();
+        }
+      });
+    }
+
+    if (els.nutritionHomeRehabBtn) {
+      els.nutritionHomeRehabBtn.addEventListener("click", function () {
+        state.mode = "home";
+        onExerciseChanged();
+        var labSec = document.getElementById("lab");
+        if (labSec && labSec.scrollIntoView) {
+          labSec.scrollIntoView({ behavior: "smooth", block: "start" });
+        }
+      });
+    }
+
     els.resetDayBtn.addEventListener("click", function () {
       var day = currentDay();
       day.exercises.forEach(function (ex) {
@@ -632,7 +728,7 @@
 
   function init() {
     loadStorage();
-    els.totalCount.textContent = DATA.totalCount + " 项护膝动作";
+    els.totalCount.textContent = DATA.totalCount + " 项力量 · " + (DATA.warmupCount || 0) + " 项热身 · 1 项睡前护膝";
     scene = SCENE_MOD.create(els.canvas);
     bindEvents();
     onExerciseChanged();

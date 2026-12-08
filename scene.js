@@ -55,7 +55,11 @@ window.WorkoutScene = (function () {
     cushion: [48, 56, 66],
     rubber: [38, 43, 49],
     chrome: [168, 178, 188],
-    stack: [52, 62, 72]
+    stack: [52, 62, 72],
+    bedFrame: [78, 66, 58],
+    mattress: [86, 98, 110],
+    sheetTop: [122, 138, 152],
+    pillow: [212, 206, 198]
   };
 
   var KEY_LIGHT = unit([0.55, 0.82, 0.48]);
@@ -334,6 +338,10 @@ window.WorkoutScene = (function () {
         drawBench(props.bench, pushBox);
       }
 
+      if (props.bed) {
+        drawBed(props.bed, pushBox);
+      }
+
       if (props.cableTower) {
         drawCableTower(props.cableTower, pushBox, pushCylinder);
       }
@@ -488,8 +496,8 @@ window.WorkoutScene = (function () {
 
       function drawShoe(ankle, toe) {
         var dir = unit(sub(toe, ankle));
-        var side = unit(cross([0, 1, 0], dir));
-        if (vlen(side) < 0.01) side = [1, 0, 0];
+        var rawSide = cross([0, 1, 0], dir);
+        var side = vlen(rawSide) < 0.05 ? [1, 0, 0] : unit(rawSide);
         var upShoe = unit(cross(dir, side));
         var mid = mul(add(ankle, toe), 0.5);
         pushBox(mid, side, upShoe, dir, 0.042, 0.024, 0.092, PAL.shoes);
@@ -633,6 +641,22 @@ window.WorkoutScene = (function () {
       var postNorm = unit(cross(axX, postAxis));
       pushBox(postMid, axX, postNorm, postAxis, 0.025, 0.025, vlen(sub(postTop, postBase)) * 0.5, PAL.steelDark, 0.03);
     }
+  }
+
+  function drawBed(bed, pushBox) {
+    var axX = [1, 0, 0];
+    var axY = [0, 1, 0];
+    var axZ = [0, 0, 1];
+    // Bed base frame
+    pushBox([0, 0.10, 0.06], axX, axY, axZ, 0.58, 0.10, 0.92, PAL.bedFrame, 0.05);
+    // Mattress with lighter sheet top surface at y = 0.34
+    pushBox([0, 0.27, 0.06], axX, axY, axZ, 0.55, 0.07, 0.90, function (tag) {
+      return tag === "top" ? PAL.sheetTop : PAL.mattress;
+    }, 0.04);
+    // Warm wood headboard
+    pushBox([0, 0.44, -0.86], axX, axY, axZ, 0.60, 0.34, 0.035, PAL.bedFrame, 0.05);
+    // Low cream pillow (top surface y = 0.380)
+    pushBox([0, 0.358, -0.59], axX, axY, axZ, 0.28, 0.022, 0.13, PAL.pillow, 0.03);
   }
 
   function drawCableTower(tower, pushBox, pushCylinder) {
