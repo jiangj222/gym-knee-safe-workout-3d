@@ -352,6 +352,28 @@ button, input, select { font-family: inherit; color: inherit; }
   border-radius: 8px;
 }
 
+.acute-banner {
+  background: linear-gradient(135deg, rgba(255, 107, 107, 0.12), rgba(28, 35, 41, 0.96));
+  border: 1px solid rgba(255, 107, 107, 0.4);
+  border-left: 4px solid var(--fault);
+  border-radius: 10px;
+  padding: 12px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.acute-banner p {
+  margin: 0;
+  font-size: 13px;
+  color: #f3dede;
+  line-height: 1.55;
+}
+
+.acute-banner strong { color: #ffffff; }
+.acute-banner .pill-tag { align-self: flex-start; }
+
 .day-tabs {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -386,6 +408,27 @@ button, input, select { font-family: inherit; color: inherit; }
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+}
+
+.day-status-pill {
+  align-self: flex-start;
+  margin-top: 2px;
+  font-size: 10.5px;
+  font-weight: 600;
+  padding: 1px 7px;
+  border-radius: 999px;
+}
+
+.day-status-pill.is-safe {
+  background: rgba(111, 211, 168, 0.16);
+  color: var(--pale);
+  border: 1px solid rgba(111, 211, 168, 0.4);
+}
+
+.day-status-pill.is-pause {
+  background: rgba(255, 138, 117, 0.12);
+  color: #f2c0b5;
+  border: 1px solid rgba(255, 138, 117, 0.3);
 }
 
 .day-info-bar {

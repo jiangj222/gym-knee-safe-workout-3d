@@ -393,6 +393,95 @@ window.WORKOUT_POSES = (function () {
       };
     },
 
+    // 5-NEW. 挂片式分动高位下拉机 (免搬凳)
+    "plate-lat-pulldown": function (t, variant, fault) {
+      var p = easeCycle(t);
+      var isNeutral = variant === "neutral";
+      var shrug = fault === "shrug";
+      var lean = fault === "lean_back";
+
+      var pitch = lean ? lerp(-0.10, -0.52, p) : lerp(-0.08, -0.16, p);
+      var shRise = shrug ? lerp(0.01, 0.075, p) : 0;
+
+      var f = buildBodyFrame({
+        pelvis: [0, 0.48, 0.02],
+        pitch: pitch,
+        headPitch: 0.06,
+        shrugL: shRise,
+        shrugR: shRise
+      });
+      var j = f.joints;
+
+      applyLegs(
+        j, [0.15, 0, 0.34], [-0.15, 0, 0.34],
+        [0.05, 0, 1], [-0.05, 0, 1],
+        [0.15, 0.4, 0.9], [-0.15, 0.4, 0.9]
+      );
+
+      var topX = isNeutral ? 0.21 : 0.36;
+      var botX = isNeutral ? 0.20 : 0.32;
+      var handStart = [topX, j.chest[1] + 0.54, isNeutral ? 0.28 : 0.24];
+      var handEnd = [botX, j.chest[1] + (shrug ? 0.22 : 0.10), 0.16];
+      var lTarget = lerp3(handStart, handEnd, p);
+      var rTarget = [-lTarget[0], lTarget[1], lTarget[2]];
+      applyArms(j, lTarget, rTarget, [0.78, -0.22, -0.35], [-0.78, -0.22, -0.35]);
+
+      return {
+        joints: j,
+        props: {
+          plateLatMachine: { lHand: j.lHand, rHand: j.rHand, p: p }
+        },
+        cables: [],
+        faultJoints: shrug ? ["lShoulder", "rShoulder", "neck"] : (lean ? ["waist", "chest"] : []),
+        cameraTarget: [0, 1.02, 0.24]
+      };
+    },
+
+    // 6-NEW. 挂片式坐姿胸托划船机 (免搬凳)
+    "plate-chest-row": function (t, variant, fault) {
+      var p = easeCycle(t);
+      var isHigh = variant === "high_grip";
+      var chestOff = fault === "chest_off";
+      var shrug = fault === "shrug";
+
+      var pitch = chestOff ? lerp(0.16, -0.34, p) : 0.18;
+      var shRise = shrug ? lerp(0.01, 0.075, p) : 0;
+
+      var f = buildBodyFrame({
+        pelvis: [0, 0.49, -0.02],
+        pitch: pitch,
+        headPitch: -0.08,
+        shrugL: shRise,
+        shrugR: shRise,
+        protract: lerp(0.03, -0.02, p)
+      });
+      var j = f.joints;
+
+      applyLegs(
+        j, [0.16, 0.02, 0.38], [-0.16, 0.02, 0.38],
+        [0.06, 0, 1], [-0.06, 0, 1],
+        [0.16, 0.35, 0.92], [-0.16, 0.35, 0.92]
+      );
+
+      var lStart = [isHigh ? 0.32 : 0.24, isHigh ? 0.94 : 0.82, 0.50];
+      var lEnd = [isHigh ? 0.38 : 0.26, isHigh ? 0.90 : 0.72, 0.08];
+      var lTarget = lerp3(lStart, lEnd, p);
+      var rTarget = [-lTarget[0], lTarget[1], lTarget[2]];
+      var lPole = [isHigh ? 0.90 : 0.45, isHigh ? 0.10 : -0.35, -0.65];
+      var rPole = [-lPole[0], lPole[1], lPole[2]];
+      applyArms(j, lTarget, rTarget, lPole, rPole);
+
+      return {
+        joints: j,
+        props: {
+          plateRowMachine: { lHand: j.lHand, rHand: j.rHand, p: p, isHigh: isHigh }
+        },
+        cables: [],
+        faultJoints: chestOff ? ["chest", "waist"] : (shrug ? ["lShoulder", "rShoulder"] : []),
+        cameraTarget: [0, 0.80, 0.24]
+      };
+    },
+
     // 5. 坐姿高位下拉
     "lat-pulldown": function (t, variant, fault) {
       var p = easeCycle(t);

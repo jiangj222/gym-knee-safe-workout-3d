@@ -357,6 +357,14 @@ window.WorkoutScene = (function () {
         drawHipMachine(props.hipMachine, pushBox, pushCylinder);
       }
 
+      if (props.plateLatMachine) {
+        drawPlateLatMachine(props.plateLatMachine, pushBox, pushCylinder);
+      }
+
+      if (props.plateRowMachine) {
+        drawPlateRowMachine(props.plateRowMachine, pushBox, pushCylinder);
+      }
+
       if (props.dumbbells) {
         for (var d = 0; d < props.dumbbells.length; d++) {
           drawDumbbell(props.dumbbells[d], pushCylinder);
@@ -676,6 +684,99 @@ window.WorkoutScene = (function () {
     }, 0.22);
     pushBox([0, 0.025, -0.84], axX, axY, axZ, 0.34, 0.002, 0.018, PAL.homeMatStripe, 0.21);
     pushBox([0, 0.025, 0.92], axX, axY, axZ, 0.34, 0.002, 0.018, PAL.homeMatStripe, 0.21);
+  }
+
+  function drawPlateLatMachine(pm, pushBox, pushCylinder) {
+    // Base frame & built-in seat
+    pushBox([0, 0.03, 0.34], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.03, 0.46, PAL.steelDark, 0.05);
+    pushBox([0, 0.03, 0.72], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.38, 0.03, 0.04, PAL.steelDark, 0.05);
+    pushBox([0, 0.03, -0.06], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.22, 0.03, 0.04, PAL.steelDark, 0.05);
+    pushBox([0, 0.21, 0.02], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.042, 0.19, 0.042, PAL.steel, 0.04);
+    pushBox([0, 0.40, 0.02], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.15, 0.032, 0.17, PAL.cushion, 0.02);
+
+    // Thigh hold-down roller post & pads (clear above mid-thigh)
+    pushBox([0, 0.30, 0.24], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.034, 0.27, 0.034, PAL.steelDark, 0.04);
+    pushCylinder([0.05, 0.54, 0.24], [0.22, 0.54, 0.24], 0.048, 0.048, 8, PAL.cushion, 0.01);
+    pushCylinder([-0.22, 0.54, 0.24], [-0.05, 0.54, 0.24], 0.048, 0.048, 8, PAL.cushion, 0.01);
+
+    // Twin A-frame uprights & top crossbar
+    var pivL = [0.34, 1.88, 0.48];
+    var pivR = [-0.34, 1.88, 0.48];
+    pushCylinder([-0.36, 1.88, 0.48], [0.36, 1.88, 0.48], 0.032, 0.032, 8, PAL.steel, 0.04);
+
+    var sides = [
+      { sgn: 1, piv: pivL, hand: pm.lHand },
+      { sgn: -1, piv: pivR, hand: pm.rHand }
+    ];
+    for (var i = 0; i < sides.length; i++) {
+      var sd = sides[i];
+      var sgn = sd.sgn;
+      pushCylinder([0.34 * sgn, 0.04, 0.72], sd.piv, 0.036, 0.034, 6, PAL.steelDark, 0.04);
+      pushCylinder([0.34 * sgn, 0.04, 0.22], sd.piv, 0.032, 0.030, 6, PAL.steel, 0.04);
+
+      // Curved iso-lateral pull lever arm
+      var armBend = [0.36 * sgn, lerp(1.70, 1.44, pm.p), lerp(0.46, 0.36, pm.p)];
+      pushCylinder(sd.piv, armBend, 0.024, 0.024, 6, PAL.steelDark, 0.03);
+      pushCylinder(armBend, sd.hand, 0.022, 0.022, 6, PAL.steel, 0.02);
+      // Curved outer + inner handle bar with grip
+      pushCylinder(add(sd.hand, [0.05 * sgn, 0.01, 0]), add(sd.hand, [-0.08 * sgn, 0.03, 0]), 0.021, 0.021, 6, PAL.rubber, 0.01);
+
+      // Rear weight horn & loaded plates
+      var hornBase = [0.34 * sgn, lerp(1.72, 1.98, pm.p), lerp(0.76, 0.72, pm.p)];
+      var hornTip = add(hornBase, [0.18 * sgn, 0, 0]);
+      pushCylinder(sd.piv, hornBase, 0.022, 0.022, 6, PAL.steel, 0.03);
+      pushCylinder(hornBase, hornTip, 0.016, 0.016, 6, PAL.chrome, 0.02);
+      pushCylinder(add(hornBase, [0.05 * sgn, 0, 0]), add(hornBase, [0.10 * sgn, 0, 0]), 0.13, 0.13, 12, PAL.rubber, 0.02);
+    }
+  }
+
+  function drawPlateRowMachine(pm, pushBox, pushCylinder) {
+    // Base frame & footrests
+    pushBox([0, 0.03, 0.34], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.055, 0.03, 0.52, PAL.steelDark, 0.05);
+    pushBox([0, 0.03, -0.14], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.24, 0.03, 0.04, PAL.steelDark, 0.05);
+    pushBox([0, 0.03, 0.76], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.36, 0.03, 0.04, PAL.steelDark, 0.05);
+    pushBox([0.19, 0.07, 0.44], [1, 0, 0], [0, 0.92, -0.38], [0, 0.38, 0.92], 0.08, 0.016, 0.11, PAL.steel, 0.04);
+    pushBox([-0.19, 0.07, 0.44], [1, 0, 0], [0, 0.92, -0.38], [0, 0.38, 0.92], 0.08, 0.016, 0.11, PAL.steel, 0.04);
+
+    // Built-in seat & angled chest support pad
+    pushBox([0, 0.22, -0.02], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.042, 0.19, 0.042, PAL.steel, 0.04);
+    pushBox([0, 0.41, -0.02], [1, 0, 0], [0, 1, 0], [0, 0, 1], 0.15, 0.032, 0.17, PAL.cushion, 0.02);
+
+    pushCylinder([0, 0.05, 0.34], [0, 0.80, 0.24], 0.032, 0.032, 6, PAL.steelDark, 0.04);
+    var padUp = [0, Math.cos(0.18), Math.sin(0.18)];
+    var padNorm = [0, -Math.sin(0.18), Math.cos(0.18)];
+    pushBox([0, 0.84, 0.21], [1, 0, 0], padUp, padNorm, 0.13, 0.15, 0.032, PAL.cushion, 0.02);
+
+    // Front pivot towers & top crossbar
+    var pivL = [0.32, 1.24, 0.66];
+    var pivR = [-0.32, 1.24, 0.66];
+    pushCylinder([-0.34, 1.24, 0.66], [0.34, 1.24, 0.66], 0.030, 0.030, 8, PAL.steel, 0.04);
+
+    var sides = [
+      { sgn: 1, piv: pivL, hand: pm.lHand },
+      { sgn: -1, piv: pivR, hand: pm.rHand }
+    ];
+    for (var i = 0; i < sides.length; i++) {
+      var sd = sides[i];
+      var sgn = sd.sgn;
+      pushCylinder([0.32 * sgn, 0.04, 0.76], sd.piv, 0.034, 0.032, 6, PAL.steelDark, 0.04);
+      pushCylinder([0.32 * sgn, 0.04, 0.48], sd.piv, 0.028, 0.028, 6, PAL.steel, 0.04);
+
+      // Swinging row lever arm
+      pushCylinder(sd.piv, sd.hand, 0.024, 0.024, 6, PAL.steelDark, 0.03);
+      if (pm.isHigh) {
+        pushCylinder(add(sd.hand, [-0.06, 0, 0]), add(sd.hand, [0.06, 0, 0]), 0.021, 0.021, 6, PAL.rubber, 0.01);
+      } else {
+        pushCylinder(add(sd.hand, [0, -0.06, 0]), add(sd.hand, [0, 0.06, 0]), 0.021, 0.021, 6, PAL.rubber, 0.01);
+      }
+
+      // Lower weight horn with plate swinging back & slightly up as she rows
+      var hornBase = add(sd.hand, [0.07 * sgn, -0.14, 0.08]);
+      var hornTip = add(hornBase, [0.18 * sgn, 0, 0]);
+      pushCylinder(sd.hand, hornBase, 0.020, 0.020, 6, PAL.steel, 0.03);
+      pushCylinder(hornBase, hornTip, 0.016, 0.016, 6, PAL.chrome, 0.02);
+      pushCylinder(add(hornBase, [0.05 * sgn, 0, 0]), add(hornBase, [0.10 * sgn, 0, 0]), 0.135, 0.135, 12, PAL.rubber, 0.02);
+    }
   }
 
   function drawCableTower(tower, pushBox, pushCylinder) {

@@ -11,7 +11,7 @@
 
   var state = {
     mode: "exercise", // "warmup" | "exercise" | "home"
-    dayIdx: 0,
+    dayIdx: 1, // Default to 周二（免搬凳全坐姿美背 · 痛期可练）
     warmupIdx: 0,
     homeIdx: 0,
     exIdx: 0,
@@ -163,12 +163,16 @@
       btn.className = "day-tab" + (idx === state.dayIdx ? " is-active" : "");
       btn.setAttribute("role", "tab");
       btn.setAttribute("aria-selected", idx === state.dayIdx ? "true" : "false");
+      var statusBadge = day.phaseBadge
+        ? '<span class="day-status-pill ' + (day.acuteStatus === "safe" ? "is-safe" : "is-pause") + '">' + day.phaseBadge + '</span>'
+        : "";
       btn.innerHTML =
         '<div class="day-tab-top">' +
           '<span class="day-tab-name">' + day.label + '</span>' +
           '<span class="day-tab-count mono">' + doneCount + '/' + day.exercises.length + '</span>' +
         '</div>' +
-        '<div class="day-tab-focus">' + day.shortFocus + '</div>';
+        '<div class="day-tab-focus">' + day.shortFocus + '</div>' +
+        statusBadge;
       btn.addEventListener("click", function () {
         if (state.dayIdx === idx && state.mode === "exercise") return;
         state.mode = "exercise";
@@ -592,7 +596,7 @@
     els.weightProgressBar.style.width = pct.toFixed(1) + "%";
 
     if (wJin > 98) {
-      els.weightStatusNote.textContent = "护膝适应期：重点保护右膝同时稳定蛋白 85–95 g 与 0% 平地快走，稳步向 98 斤推进。";
+      els.weightStatusNote.textContent = "痛期过渡期：已暂停跑步机有氧，重点保住右膝同时靠 1300–1420 kcal 与 85–95 g 蛋白稳步向 98 斤推进。";
     } else if (wJin > 93) {
       els.weightStatusNote.textContent = "线条塑形期：侧臀与核心已明显收紧，若右膝连续两周无痛感再评估逐步恢复低坡度。";
     } else if (wJin >= 92.4) {
